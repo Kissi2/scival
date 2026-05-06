@@ -1,26 +1,61 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: #f9fafb;
+  color: #111827;
+}
+
+/* Waving hand */
+@keyframes wave {
+  0%   { transform: rotate(0deg); }
+  15%  { transform: rotate(20deg); }
+  30%  { transform: rotate(-8deg); }
+  45%  { transform: rotate(16deg); }
+  60%  { transform: rotate(-4deg); }
+  75%  { transform: rotate(10deg); }
+  100% { transform: rotate(0deg); }
+}
+.animate-wave {
+  display: inline-block;
+  transform-origin: 70% 70%;
+  animation: wave 2s ease-in-out infinite;
+}
+
+/* Text fade alternation */
+@keyframes fadeText1 {
+  0%, 5%   { opacity: 1; transform: translateY(0); }
+  40%, 45% { opacity: 1; transform: translateY(0); }
+  55%, 100%{ opacity: 0; transform: translateY(-6px); }
+}
+@keyframes fadeText2 {
+  0%, 50%  { opacity: 0; transform: translateY(6px); }
+  60%, 95% { opacity: 1; transform: translateY(0); }
+  100%     { opacity: 0; transform: translateY(-6px); }
+}
+.animate-text1 {
+  animation: fadeText1 6s ease-in-out infinite;
+}
+.animate-text2 {
+  animation: fadeText2 6s ease-in-out infinite;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
