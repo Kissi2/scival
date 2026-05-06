@@ -7,7 +7,7 @@ import {
   Search, Bell, Plus, Home, Newspaper, Clapperboard, Megaphone,
   Radio, PenTool, BookOpen, Briefcase, Layers, ChevronDown, ChevronRight, X,
   Globe, Tv, FileText, Film, Video, Smartphone, MessageSquare, CalendarDays,
-  Network, Wifi, Monitor, Palette, Play, Cpu,
+  Network, Wifi, Monitor, Palette, Play, Cpu, Menu,
 } from "lucide-react";
 
 type SubItem = { label: string; href: string; Icon: React.ComponentType<{ className?: string }> };
@@ -59,6 +59,9 @@ export default function Header() {
   const [openSub, setOpenSub] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileFiliere, setMobileFiliere] = useState<string | null>(null);
+  const [mobileSub, setMobileSub] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -72,173 +75,374 @@ export default function Header() {
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
+  useEffect(() => {
+    setMobileOpen(false);
+    setMobileFiliere(null);
+    setMobileSub(null);
+  }, [pathname]);
+
+  // Prevent body scroll when mobile menu is open
+  useEffect(() => {
+    if (mobileOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => { document.body.style.overflow = ""; };
+  }, [mobileOpen]);
+
   const close = () => { setOpen(null); setOpenSub(null); };
+  const closeMobile = () => {
+    setMobileOpen(false);
+    setMobileFiliere(null);
+    setMobileSub(null);
+  };
 
   return (
-    <header className="fixed top-0 left-0 right-0 h-16 bg-white border-b border-gray-100 z-40 flex items-center px-6 gap-5">
+    <>
+      <header className="fixed top-0 left-0 right-0 h-16 bg-white border-b border-gray-100 z-40 flex items-center px-4 sm:px-6 gap-3 sm:gap-5">
 
-      {/* Logo */}
-      <Link href="/" className="flex items-center gap-2.5 shrink-0">
-        <div className="w-8 h-8 bg-orange-500 flex items-center justify-center">
-          <Layers className="w-4 h-4 text-white" />
-        </div>
-        <span className="font-bold text-gray-900 text-base tracking-wide">Scival</span>
-      </Link>
-
-      <div className="w-px h-5 bg-gray-200 shrink-0" />
-
-      {/* Navigation */}
-      <nav ref={navRef} className="flex items-center gap-0.5 flex-1 justify-center">
-
-        {/* Accueil */}
-        <Link
-          href="/"
-          className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition-colors ${
-            pathname === "/"
-              ? "text-orange-500 bg-orange-50"
-              : "text-gray-500 hover:text-gray-800 hover:bg-gray-50"
-          }`}
-        >
-          <Home className="w-4 h-4" />
-          Accueil
+        {/* Logo */}
+        <Link href="/" className="flex items-center gap-2.5 shrink-0">
+          <div className="w-8 h-8 bg-orange-500 flex items-center justify-center">
+            <Layers className="w-4 h-4 text-white" />
+          </div>
+          <span className="font-bold text-gray-900 text-base tracking-wide">Scival</span>
         </Link>
 
-        {/* Filières */}
-        {filieres.map(({ label, slug, icon: Icon }) => {
-          const isActive = pathname.startsWith(`/${slug}`);
-          const isOpen   = open === slug;
-          const subs     = memoiresSubCategories[slug] ?? [];
+        <div className="w-px h-5 bg-gray-200 shrink-0 hidden md:block" />
 
-          return (
-            <div key={slug} className="relative">
-              <button
-                onClick={() => { setOpen(isOpen ? null : slug); setOpenSub(null); }}
-                className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition-colors ${
-                  isActive
-                    ? "text-orange-500 bg-orange-50"
-                    : "text-gray-500 hover:text-gray-800 hover:bg-gray-50"
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                {label}
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
-              </button>
+        {/* Desktop Navigation */}
+        <nav ref={navRef} className="hidden md:flex items-center gap-0.5 flex-1 justify-center">
 
-              {isOpen && (
-                <div className="absolute top-full left-0 mt-1.5 w-52 bg-white border border-gray-100 shadow-lg z-50">
+          <Link
+            href="/"
+            className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition-colors ${
+              pathname === "/"
+                ? "text-orange-500 bg-orange-50"
+                : "text-gray-500 hover:text-gray-800 hover:bg-gray-50"
+            }`}
+          >
+            <Home className="w-4 h-4" />
+            Accueil
+          </Link>
 
-                  {/* Mémoire avec sous-rubriques */}
-                  <div className="relative">
-                    <button
-                      onClick={() => setOpenSub((v) => (v === slug ? null : slug))}
-                      className={`w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium transition-colors ${
-                        pathname.startsWith(`/${slug}/memoires`)
-                          ? "bg-orange-500 text-white"
-                          : "text-orange-500 hover:bg-gray-50"
+          {filieres.map(({ label, slug, icon: Icon }) => {
+            const isActive = pathname.startsWith(`/${slug}`);
+            const isOpen   = open === slug;
+            const subs     = memoiresSubCategories[slug] ?? [];
+
+            return (
+              <div key={slug} className="relative">
+                <button
+                  onClick={() => { setOpen(isOpen ? null : slug); setOpenSub(null); }}
+                  className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition-colors ${
+                    isActive
+                      ? "text-orange-500 bg-orange-50"
+                      : "text-gray-500 hover:text-gray-800 hover:bg-gray-50"
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  {label}
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
+                </button>
+
+                {isOpen && (
+                  <div className="absolute top-full left-0 mt-1.5 w-52 bg-white border border-gray-100 shadow-lg z-50">
+
+                    <div className="relative">
+                      <button
+                        onClick={() => setOpenSub((v) => (v === slug ? null : slug))}
+                        className={`w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium transition-colors ${
+                          pathname.startsWith(`/${slug}/memoires`)
+                            ? "bg-orange-500 text-white"
+                            : "text-orange-500 hover:bg-gray-50"
+                        }`}
+                      >
+                        <BookOpen className="w-4 h-4 shrink-0" />
+                        Mémoire
+                        <ChevronRight
+                          className={`w-3.5 h-3.5 ml-auto transition-transform duration-200 ${
+                            openSub === slug ? "rotate-90" : ""
+                          }`}
+                        />
+                      </button>
+
+                      {openSub === slug && (
+                        <div className="absolute left-full top-0 w-48 bg-white border border-gray-100 shadow-lg z-50">
+                          {subs.map(({ label: sub, href, Icon: SubIcon }) => (
+                            <Link
+                              key={href}
+                              href={href}
+                              onClick={close}
+                              className={`flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium transition-colors ${
+                                pathname === href
+                                  ? "text-orange-500 bg-orange-50"
+                                  : "text-gray-500 hover:text-orange-500 hover:bg-orange-50"
+                              }`}
+                            >
+                              <SubIcon className="w-4 h-4 shrink-0" />
+                              {sub}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <Link
+                      href={`/${slug}/pratiques`}
+                      onClick={close}
+                      className={`flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium transition-colors ${
+                        pathname === `/${slug}/pratiques`
+                          ? "bg-green-500 text-white"
+                          : "text-green-600 hover:bg-gray-50"
                       }`}
                     >
-                      <BookOpen className="w-4 h-4 shrink-0" />
-                      Mémoire
-                      <ChevronRight
-                        className={`w-3.5 h-3.5 ml-auto transition-transform duration-200 ${
-                          openSub === slug ? "rotate-90" : ""
-                        }`}
-                      />
-                    </button>
-
-                    {openSub === slug && (
-                      <div className="absolute left-full top-0 w-48 bg-white border border-gray-100 shadow-lg z-50">
-                        {subs.map(({ label: sub, href, Icon: SubIcon }) => (
-                          <Link
-                            key={href}
-                            href={href}
-                            onClick={close}
-                            className={`flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium transition-colors ${
-                              pathname === href
-                                ? "text-orange-500 bg-orange-50"
-                                : "text-gray-500 hover:text-orange-500 hover:bg-orange-50"
-                            }`}
-                          >
-                            <SubIcon className="w-4 h-4 shrink-0" />
-                            {sub}
-                          </Link>
-                        ))}
-                      </div>
-                    )}
+                      <Briefcase className="w-4 h-4 shrink-0" />
+                      Pratiques professionnelles
+                    </Link>
                   </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
 
-                  {/* Pratiques professionnelles */}
-                  <Link
-                    href={`/${slug}/pratiques`}
-                    onClick={close}
-                    className={`flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium transition-colors ${
-                      pathname === `/${slug}/pratiques`
-                        ? "bg-green-500 text-white"
-                        : "text-green-600 hover:bg-gray-50"
-                    }`}
-                  >
-                    <Briefcase className="w-4 h-4 shrink-0" />
-                    Pratiques professionnelles
-                  </Link>
-                </div>
-              )}
+        {/* Desktop: Search */}
+        <div className="hidden md:flex items-center shrink-0">
+          {searchOpen ? (
+            <div className="relative flex items-center">
+              <Search className="absolute left-3 w-4 h-4 text-gray-400 pointer-events-none" />
+              <input
+                autoFocus
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Rechercher une mémoire..."
+                className="pl-9 pr-8 py-1.5 text-sm bg-gray-100 border border-transparent focus:outline-none focus:border-orange-400 focus:bg-white transition-all w-60 text-gray-700 placeholder:text-gray-400"
+              />
+              <button
+                onClick={() => { setSearchOpen(false); setSearch(""); }}
+                className="absolute right-2.5 text-gray-400 hover:text-gray-600"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
             </div>
-          );
-        })}
-      </nav>
+          ) : (
+            <button
+              onClick={() => setSearchOpen(true)}
+              className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+          )}
+        </div>
 
-      {/* Search */}
-      <div className="flex items-center shrink-0">
-        {searchOpen ? (
-          <div className="relative flex items-center">
-            <Search className="absolute left-3 w-4 h-4 text-gray-400 pointer-events-none" />
+        {/* Desktop: Actions */}
+        <div className="hidden md:flex items-center gap-2 shrink-0">
+          <button className="relative p-2 text-gray-500 hover:bg-gray-50 transition-colors">
+            <Bell className="w-4 h-4" />
+            <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-orange-500 rounded-full" />
+          </button>
+
+          <button className="flex items-center gap-1.5 px-3 py-1.5 text-orange-500 text-sm font-medium border border-orange-500 hover:bg-orange-500 hover:text-white transition-colors">
+            <Plus className="w-4 h-4" />
+            Déposer
+          </button>
+
+          <div className="flex items-center gap-2 cursor-pointer pl-1">
+            <div className="w-8 h-8 bg-orange-500 flex items-center justify-center text-white font-bold text-xs shrink-0">
+              EK
+            </div>
+            <div className="leading-tight hidden lg:block">
+              <p className="text-sm font-semibold text-gray-900">Eunice</p>
+              <p className="text-xs text-gray-400">Connectée</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile: right side actions */}
+        <div className="flex md:hidden items-center gap-1 ml-auto">
+          <button
+            onClick={() => setSearchOpen(!searchOpen)}
+            className="p-2 text-gray-500 hover:bg-gray-50 transition-colors"
+          >
+            <Search className="w-5 h-5" />
+          </button>
+          <button
+            onClick={() => setMobileOpen(true)}
+            className="p-2 text-gray-500 hover:bg-gray-50 transition-colors"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+        </div>
+
+      </header>
+
+      {/* Mobile: search bar below header */}
+      {searchOpen && (
+        <div className="fixed top-16 left-0 right-0 z-40 bg-white border-b border-gray-100 px-4 py-2.5 md:hidden shadow-sm">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
             <input
               autoFocus
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Rechercher une mémoire..."
-              className="pl-9 pr-8 py-1.5 text-sm bg-gray-100 border border-transparent focus:outline-none focus:border-orange-400 focus:bg-white transition-all w-60 text-gray-700 placeholder:text-gray-400"
+              className="w-full pl-9 pr-9 py-2 text-sm bg-gray-100 border border-transparent focus:outline-none focus:border-orange-400 focus:bg-white transition-all text-gray-700 placeholder:text-gray-400"
             />
             <button
               onClick={() => { setSearchOpen(false); setSearch(""); }}
-              className="absolute right-2.5 text-gray-400 hover:text-gray-600"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
-        ) : (
-          <button
-            onClick={() => setSearchOpen(true)}
-            className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors"
-          >
-            <Search className="w-4.5 h-4.5" />
-          </button>
-        )}
-      </div>
+        </div>
+      )}
 
-      {/* Actions */}
-      <div className="flex items-center gap-2 shrink-0">
-        <button className="relative p-2 text-gray-500 hover:bg-gray-50 transition-colors">
-          <Bell className="w-4.5 h-4.5" />
-          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-orange-500 rounded-full" />
-        </button>
+      {/* Mobile: full menu drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 md:hidden">
+          {/* Backdrop */}
+          <div className="absolute inset-0 bg-black/40" onClick={closeMobile} />
 
-        <button className="flex items-center gap-1.5 px-3 py-1.5 text-orange-500 text-sm font-medium border border-orange-500 hover:bg-orange-500 hover:text-white transition-colors">
-          <Plus className="w-4 h-4" />
-          Déposer
-        </button>
+          {/* Drawer */}
+          <div className="absolute top-0 left-0 h-full w-72 bg-white flex flex-col shadow-xl">
 
-        <div className="flex items-center gap-2 cursor-pointer pl-1">
-          <div className="w-8 h-8 bg-orange-500 flex items-center justify-center text-white font-bold text-xs shrink-0">
-            EK
-          </div>
-          <div className="leading-tight hidden lg:block">
-            <p className="text-sm font-semibold text-gray-900">Eunice</p>
-            <p className="text-xs text-gray-400">Connectée</p>
+            {/* Drawer header */}
+            <div className="flex items-center justify-between px-5 h-16 border-b border-gray-100 shrink-0">
+              <Link href="/" className="flex items-center gap-2.5" onClick={closeMobile}>
+                <div className="w-8 h-8 bg-orange-500 flex items-center justify-center">
+                  <Layers className="w-4 h-4 text-white" />
+                </div>
+                <span className="font-bold text-gray-900 text-base tracking-wide">Scival</span>
+              </Link>
+              <button onClick={closeMobile} className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-50 transition-colors">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Scrollable nav */}
+            <div className="flex-1 overflow-y-auto px-3 py-4">
+
+              <Link
+                href="/"
+                onClick={closeMobile}
+                className={`flex items-center gap-3 px-4 py-2.5 text-sm font-medium transition-colors mb-1 ${
+                  pathname === "/" ? "bg-orange-500 text-white" : "text-gray-600 hover:bg-gray-50 hover:text-gray-800"
+                }`}
+              >
+                <Home className="w-5 h-5" />
+                Accueil
+              </Link>
+
+              <p className="text-gray-400 text-[10px] font-semibold uppercase tracking-widest px-4 mt-5 mb-2">
+                Filières
+              </p>
+
+              <div className="space-y-0.5">
+                {filieres.map(({ label, slug, icon: Icon }) => {
+                  const isFilierActive = pathname.startsWith(`/${slug}`);
+                  const isOpen = mobileFiliere === slug;
+                  const subs = memoiresSubCategories[slug] ?? [];
+                  const isSubOpen = mobileSub === slug;
+
+                  return (
+                    <div key={slug}>
+                      <button
+                        onClick={() => setMobileFiliere(isOpen ? null : slug)}
+                        className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium transition-colors ${
+                          isFilierActive && !isOpen
+                            ? "bg-orange-50 text-orange-600"
+                            : isOpen
+                            ? "bg-gray-50 text-gray-800"
+                            : "text-gray-500 hover:bg-gray-50 hover:text-gray-700"
+                        }`}
+                      >
+                        <Icon className="w-5 h-5" />
+                        <span className="flex-1 text-left">{label}</span>
+                        <ChevronDown className={`w-4 h-4 shrink-0 text-gray-400 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
+                      </button>
+
+                      {isOpen && (
+                        <div className="mt-0.5 mb-1 ml-3 space-y-0.5">
+
+                          {/* Mémoires avec sous-catégories */}
+                          <div>
+                            <button
+                              onClick={() => setMobileSub(isSubOpen ? null : slug)}
+                              className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium transition-colors ${
+                                pathname.startsWith(`/${slug}/memoires`)
+                                  ? isSubOpen ? "text-orange-500" : "bg-orange-500 text-white"
+                                  : "text-orange-500 hover:bg-gray-50"
+                              }`}
+                            >
+                              <BookOpen className="w-4 h-4 shrink-0" />
+                              <span className="flex-1 text-left">Mémoire</span>
+                              <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${isSubOpen ? "rotate-180" : ""}`} />
+                            </button>
+
+                            {isSubOpen && (
+                              <div className="mt-0.5 ml-3 space-y-0.5">
+                                {subs.map(({ label: sub, href, Icon: SubIcon }) => (
+                                  <Link
+                                    key={href}
+                                    href={href}
+                                    onClick={closeMobile}
+                                    className={`flex items-center gap-2.5 px-4 py-2 text-xs font-medium transition-colors ${
+                                      pathname === href
+                                        ? "bg-orange-500 text-white"
+                                        : "text-gray-500 hover:bg-gray-50 hover:text-gray-700"
+                                    }`}
+                                  >
+                                    <SubIcon className="w-3.5 h-3.5 shrink-0" />
+                                    {sub}
+                                  </Link>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Pratiques professionnelles */}
+                          <Link
+                            href={`/${slug}/pratiques`}
+                            onClick={closeMobile}
+                            className={`flex items-center gap-3 px-4 py-2.5 text-sm font-medium transition-colors ${
+                              pathname === `/${slug}/pratiques`
+                                ? "bg-green-500 text-white"
+                                : "text-green-600 hover:bg-gray-50"
+                            }`}
+                          >
+                            <Briefcase className="w-4 h-4 shrink-0" />
+                            Pratiques professionnelles
+                          </Link>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Drawer footer */}
+            <div className="px-4 py-3 border-t border-gray-100 flex items-center gap-3 shrink-0">
+              <div className="w-9 h-9 bg-orange-500 flex items-center justify-center text-white font-bold text-xs shrink-0">
+                EK
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-gray-900 text-sm font-semibold truncate">Eunice</p>
+                <p className="text-gray-400 text-xs">Connectée</p>
+              </div>
+              <button className="flex items-center gap-1.5 px-3 py-1.5 text-orange-500 text-sm font-medium border border-orange-500 hover:bg-orange-500 hover:text-white transition-colors shrink-0">
+                <Plus className="w-4 h-4" />
+                Déposer
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-    </header>
+      )}
+    </>
   );
 }

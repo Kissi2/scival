@@ -225,7 +225,7 @@ export default function Home() {
         {/* Messages animés */}
         <div className="flex items-center gap-2.5 mb-4">
           <span className="text-2xl animate-wave">👋🏿</span>
-          <div className="relative h-6 flex items-center" style={{ minWidth: 280 }}>
+          <div className="relative h-6 flex items-center min-w-50 sm:min-w-70">
             <span className="animate-text1 absolute left-0 text-base font-bold text-gray-900">
               Bienvenue sur Scival
             </span>
@@ -236,9 +236,9 @@ export default function Home() {
         </div>
 
         {/* Hero section */}
-        <div className="mb-8 bg-white border border-gray-200 p-8">
+        <div className="mb-8 bg-white border border-gray-200 p-4 sm:p-8">
           <p className="text-orange-500 text-xs font-bold uppercase tracking-widest mb-2">Institut des sciences et techniques de la communication</p>
-          <h2 className="text-2xl font-bold mb-3 leading-tight max-w-xl text-gray-900">
+          <h2 className="text-xl sm:text-2xl font-bold mb-3 leading-tight max-w-xl text-gray-900">
             Plateforme de valorisation des travaux académiques
           </h2>
           <p className="text-gray-500 max-w-2xl text-sm leading-relaxed">
@@ -248,12 +248,12 @@ export default function Home() {
         </div>
 
         {/* Filters */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
           <div>
             <h2 className="text-xl font-bold text-[#0f1b2d]">Mémoires récents</h2>
             <p className="text-gray-500 text-sm mt-0.5">Licence 3 · Master 2 — Institut des sciences et techniques de la communication</p>
           </div>
-          <div className="flex items-center gap-2 ml-auto">
+          <div className="flex items-center gap-2">
             <span className="text-sm text-gray-500">Filière :</span>
             <div className="relative">
               <select
