@@ -1,20 +1,8 @@
 import Link from "next/link";
 import { Eye, Download, FileText, ChevronRight } from "lucide-react";
+import { Memory } from "@/lib/memories";
 
-export type Memory = {
-  id: number;
-  title: string;
-  author: string;
-  date: string;
-  excerpt: string;
-  category: string;
-  categoryColor: string;
-  university: string;
-  pages: number;
-  downloads: number;
-  views: number;
-  featured?: boolean;
-};
+export type { Memory };
 
 export default function MemoryCard({ memory }: { memory: Memory }) {
   return (

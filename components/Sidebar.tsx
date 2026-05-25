@@ -14,7 +14,6 @@ import {
   BookOpen,
   Briefcase,
   Layers,
-  LogOut,
   Globe,
   Tv,
   Film,
@@ -79,7 +78,6 @@ export default function Sidebar() {
   const [openMemoires, setOpenMemoires] = useState<string | null>(
     pathname.includes("/memoires") ? filieres.find((f) => pathname.startsWith(`/${f.slug}`))?.slug ?? null : null
   );
-
   const toggleFiliere = (slug: string) =>
     setOpenFiliere((prev) => (prev === slug ? null : slug));
 
@@ -213,18 +211,11 @@ export default function Sidebar() {
         </div>
       </nav>
 
-      {/* Footer utilisateur */}
-      <div className="px-4 py-3 border-t border-gray-100 flex items-center gap-3">
-        <div className="w-9 h-9 bg-orange-500 flex items-center justify-center text-white font-bold text-xs shrink-0">
-          EK
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-gray-900 text-sm font-semibold truncate">Eunice</p>
-          <p className="text-gray-400 text-xs truncate">Connecté</p>
-        </div>
-        <button className="text-gray-300 hover:text-red-500 transition-colors shrink-0" title="Déconnexion">
-          <LogOut className="w-4 h-4" />
-        </button>
+      {/* Footer */}
+      <div className="px-4 py-3 border-t border-gray-100">
+        <p className="text-gray-400 text-xs text-center">
+          Institut des sciences et techniques<br />de la communication
+        </p>
       </div>
     </aside>
   );

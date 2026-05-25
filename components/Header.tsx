@@ -4,10 +4,10 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Search, Bell, Plus, Home, Newspaper, Clapperboard, Megaphone,
+  Search, Bell, Home, Newspaper, Clapperboard, Megaphone,
   Radio, PenTool, BookOpen, Briefcase, Layers, ChevronDown, ChevronRight, X,
   Globe, Tv, FileText, Film, Video, Smartphone, MessageSquare, CalendarDays,
-  Network, Wifi, Monitor, Palette, Play, Cpu, Menu,
+  Network, Wifi, Monitor, Palette, Play, Cpu, Menu, LogIn, Eye, EyeOff,
 } from "lucide-react";
 
 type SubItem = { label: string; href: string; Icon: React.ComponentType<{ className?: string }> };
@@ -62,6 +62,13 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileFiliere, setMobileFiliere] = useState<string | null>(null);
   const [mobileSub, setMobileSub] = useState<string | null>(null);
+  const [showLogin, setShowLogin] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [form, setForm] = useState({ username: "", password: "" });
+  const [showInscription, setShowInscription] = useState(false);
+  const [showRegPassword, setShowRegPassword] = useState(false);
+  const [showRegConfirm, setShowRegConfirm] = useState(false);
+  const [regForm, setRegForm] = useState({ nom: "", username: "", password: "", confirm: "" });
   const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -245,20 +252,13 @@ export default function Header() {
             <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-orange-500 rounded-full" />
           </button>
 
-          <button className="flex items-center gap-1.5 px-3 py-1.5 text-orange-500 text-sm font-medium border border-orange-500 hover:bg-orange-500 hover:text-white transition-colors">
-            <Plus className="w-4 h-4" />
-            Déposer
+          <button
+            onClick={() => setShowLogin(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold transition-colors"
+          >
+            <LogIn className="w-4 h-4" />
+            Connexion
           </button>
-
-          <div className="flex items-center gap-2 cursor-pointer pl-1">
-            <div className="w-8 h-8 bg-orange-500 flex items-center justify-center text-white font-bold text-xs shrink-0">
-              EK
-            </div>
-            <div className="leading-tight hidden lg:block">
-              <p className="text-sm font-semibold text-gray-900">Eunice</p>
-              <p className="text-xs text-gray-400">Connectée</p>
-            </div>
-          </div>
         </div>
 
         {/* Mobile: right side actions */}
@@ -427,18 +427,222 @@ export default function Header() {
             </div>
 
             {/* Drawer footer */}
-            <div className="px-4 py-3 border-t border-gray-100 flex items-center gap-3 shrink-0">
-              <div className="w-9 h-9 bg-orange-500 flex items-center justify-center text-white font-bold text-xs shrink-0">
-                EK
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-gray-900 text-sm font-semibold truncate">Eunice</p>
-                <p className="text-gray-400 text-xs">Connectée</p>
-              </div>
-              <button className="flex items-center gap-1.5 px-3 py-1.5 text-orange-500 text-sm font-medium border border-orange-500 hover:bg-orange-500 hover:text-white transition-colors shrink-0">
-                <Plus className="w-4 h-4" />
-                Déposer
+            <div className="px-4 py-3 border-t border-gray-100 shrink-0">
+              <button
+                onClick={() => { closeMobile(); setShowLogin(true); }}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold transition-colors"
+              >
+                <LogIn className="w-4 h-4" />
+                Connexion
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Modale connexion */}
+      {showLogin && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+          <div className="bg-white w-full max-w-sm mx-4 shadow-xl">
+
+            {/* Header modale */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+              <div>
+                <h2 className="text-[#0f1b2d] font-bold text-base">Connexion</h2>
+                <p className="text-gray-400 text-xs mt-0.5">Accédez à votre espace Scival</p>
+              </div>
+              <button
+                onClick={() => setShowLogin(false)}
+                className="text-gray-300 hover:text-gray-600 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Formulaire */}
+            <form className="px-6 py-5 space-y-4" onSubmit={(e) => e.preventDefault()}>
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 mb-1.5">
+                  Nom d&apos;utilisateur
+                </label>
+                <input
+                  type="text"
+                  value={form.username}
+                  onChange={(e) => setForm((f) => ({ ...f, username: e.target.value }))}
+                  placeholder="Votre identifiant"
+                  className="w-full border border-gray-200 px-3 py-2.5 text-sm text-gray-800 placeholder-gray-300 focus:outline-none focus:border-orange-400 transition-colors"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 mb-1.5">
+                  Mot de passe
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={form.password}
+                    onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+                    placeholder="••••••••"
+                    className="w-full border border-gray-200 px-3 py-2.5 pr-10 text-sm text-gray-800 placeholder-gray-300 focus:outline-none focus:border-orange-400 transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500 transition-colors"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm py-2.5 transition-colors"
+              >
+                Se connecter
+              </button>
+            </form>
+
+            {/* Lien inscription */}
+            <div className="px-6 pb-5 text-center">
+              <p className="text-xs text-gray-400">
+                Pas encore de compte ?{" "}
+                <button
+                  type="button"
+                  onClick={() => { setShowLogin(false); setShowInscription(true); }}
+                  className="text-orange-500 hover:text-orange-600 font-semibold transition-colors"
+                >
+                  S&apos;inscrire
+                </button>
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modale inscription */}
+      {showInscription && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+          <div className="bg-white w-full max-w-sm mx-4 shadow-xl">
+
+            {/* Header modale */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+              <div>
+                <h2 className="text-[#0f1b2d] font-bold text-base">Créer un compte</h2>
+                <p className="text-gray-400 text-xs mt-0.5">Rejoignez la plateforme Scival</p>
+              </div>
+              <button
+                onClick={() => setShowInscription(false)}
+                className="text-gray-300 hover:text-gray-600 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Formulaire */}
+            <form className="px-6 py-5 space-y-4" onSubmit={(e) => e.preventDefault()}>
+
+              {/* Nom complet */}
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 mb-1.5">
+                  Nom complet
+                </label>
+                <input
+                  type="text"
+                  value={regForm.nom}
+                  onChange={(e) => setRegForm((f) => ({ ...f, nom: e.target.value }))}
+                  placeholder="Ex : Kouassi Aya"
+                  className="w-full border border-gray-200 px-3 py-2.5 text-sm text-gray-800 placeholder-gray-300 focus:outline-none focus:border-orange-400 transition-colors"
+                />
+              </div>
+
+              {/* Nom d'utilisateur */}
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 mb-1.5">
+                  Nom d&apos;utilisateur
+                </label>
+                <input
+                  type="text"
+                  value={regForm.username}
+                  onChange={(e) => setRegForm((f) => ({ ...f, username: e.target.value }))}
+                  placeholder="Ex : kouassi_aya"
+                  className="w-full border border-gray-200 px-3 py-2.5 text-sm text-gray-800 placeholder-gray-300 focus:outline-none focus:border-orange-400 transition-colors"
+                />
+              </div>
+
+              {/* Mot de passe */}
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 mb-1.5">
+                  Mot de passe
+                </label>
+                <div className="relative">
+                  <input
+                    type={showRegPassword ? "text" : "password"}
+                    value={regForm.password}
+                    onChange={(e) => setRegForm((f) => ({ ...f, password: e.target.value }))}
+                    placeholder="••••••••"
+                    className="w-full border border-gray-200 px-3 py-2.5 pr-10 text-sm text-gray-800 placeholder-gray-300 focus:outline-none focus:border-orange-400 transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowRegPassword((v) => !v)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500 transition-colors"
+                  >
+                    {showRegPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Confirmer mot de passe */}
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 mb-1.5">
+                  Confirmer le mot de passe
+                </label>
+                <div className="relative">
+                  <input
+                    type={showRegConfirm ? "text" : "password"}
+                    value={regForm.confirm}
+                    onChange={(e) => setRegForm((f) => ({ ...f, confirm: e.target.value }))}
+                    placeholder="••••••••"
+                    className={`w-full border px-3 py-2.5 pr-10 text-sm text-gray-800 placeholder-gray-300 focus:outline-none transition-colors ${
+                      regForm.confirm && regForm.confirm !== regForm.password
+                        ? "border-red-300 focus:border-red-400"
+                        : "border-gray-200 focus:border-orange-400"
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowRegConfirm((v) => !v)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500 transition-colors"
+                  >
+                    {showRegConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+                {regForm.confirm && regForm.confirm !== regForm.password && (
+                  <p className="text-red-400 text-xs mt-1">Les mots de passe ne correspondent pas</p>
+                )}
+              </div>
+
+              <button
+                type="submit"
+                className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm py-2.5 transition-colors"
+              >
+                Créer mon compte
+              </button>
+            </form>
+
+            {/* Lien connexion */}
+            <div className="px-6 pb-5 text-center">
+              <p className="text-xs text-gray-400">
+                Déjà un compte ?{" "}
+                <button
+                  type="button"
+                  onClick={() => { setShowInscription(false); setShowLogin(true); }}
+                  className="text-orange-500 hover:text-orange-600 font-semibold transition-colors"
+                >
+                  Se connecter
+                </button>
+              </p>
             </div>
           </div>
         </div>
